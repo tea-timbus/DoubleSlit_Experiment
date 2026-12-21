@@ -1,0 +1,10 @@
+# Build output (terminal and CLion)
+build*/
+cmake-build-*/
+
+# IDE settings
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
