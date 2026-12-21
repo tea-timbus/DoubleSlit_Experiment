@@ -45,3 +45,12 @@ bool dse_complex_divide(dse_complex a, dse_complex b, dse_complex *result) {
     result->im = top.im / divisor;
     return true;
 }
+
+dse_complex dse_complex_from_polar(double length, double angle) {
+    dse_complex result = {length * cos(angle), length * sin(angle)};
+    return result;
+}
+
+double dse_complex_angle(dse_complex z) {
+    return atan2(z.im, z.re);
+}
