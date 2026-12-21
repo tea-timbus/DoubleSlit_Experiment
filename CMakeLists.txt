@@ -8,4 +8,6 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 include(cmake/Warnings.cmake)
 
+add_subdirectory(maths)
 add_subdirectory(gui)
+
