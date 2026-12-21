@@ -1,4 +1,4 @@
-#include "dse/maths/compare.h"
+#include "compare.h"
 
 #include <math.h>
 
