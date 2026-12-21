@@ -3,6 +3,7 @@ add_library(dse_maths STATIC
         compare.c
         complex_number.c
         vector.c
+        matrix.c
 )
 target_include_directories(dse_maths PUBLIC .)
 dse_enable_warnings(dse_maths)
