@@ -4,6 +4,7 @@ add_library(dse_maths STATIC
         complex_number.c
         vector.c
         matrix.c
+        wave_solver.c
 )
 target_include_directories(dse_maths PUBLIC .)
 dse_enable_warnings(dse_maths)
