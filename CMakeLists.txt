@@ -7,6 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 include(cmake/Warnings.cmake)
+include(cmake/Sanitizers.cmake)
 
 add_subdirectory(maths)
 add_subdirectory(gui)
