@@ -11,3 +11,5 @@ include(cmake/Warnings.cmake)
 add_subdirectory(maths)
 add_subdirectory(gui)
 
+enable_testing()
+add_subdirectory(tests)
