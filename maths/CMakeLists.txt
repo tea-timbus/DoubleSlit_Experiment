@@ -1,6 +1,7 @@
 # our own maths library. it does not depend on any other part of the project.
 add_library(dse_maths STATIC
         compare.c
+        complex_number.c
 )
 target_include_directories(dse_maths PUBLIC .)
 dse_enable_warnings(dse_maths)
