@@ -10,6 +10,7 @@ include(cmake/Warnings.cmake)
 include(cmake/Sanitizers.cmake)
 
 add_subdirectory(maths)
+add_subdirectory(services)
 add_subdirectory(gui)
 
 enable_testing()

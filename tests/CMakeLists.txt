@@ -12,3 +12,4 @@ FetchContent_MakeAvailable(unity)
 target_compile_definitions(unity PUBLIC UNITY_INCLUDE_DOUBLE)
 
 add_subdirectory(maths)
+add_subdirectory(services)
