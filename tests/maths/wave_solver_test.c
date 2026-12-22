@@ -4,8 +4,8 @@
 #include <unity.h>
 
 #define TOLERANCE 1e-12
-#define SIZE 21
-#define MIDDLE 10
+#define SIZE 51
+#define MIDDLE 25
 
 // a calm surface that every test can use.
 static dse_wave w;
@@ -91,6 +91,58 @@ static void test_heights_never_explode(void) {
     }
 }
 
+// a wall across the middle, with two slits if they are wanted.
+static void build_wall(bool with_slits) {
+    for (int row = 0; row < SIZE; row++) {
+        bool is_slit = with_slits && (row == MIDDLE - 3 || row == MIDDLE + 3);
+        if (!is_slit) {
+            dse_wave_set_wall(&w, row, MIDDLE);
+        }
+    }
+}
+
+static void test_wall_never_moves(void) {
+    dse_wave_set_height(&w, MIDDLE, MIDDLE, 1.0);
+    TEST_ASSERT_TRUE(dse_wave_set_wall(&w, MIDDLE, MIDDLE));
+    TEST_ASSERT_FALSE(dse_wave_set_height(&w, MIDDLE, MIDDLE, 1.0));
+    dse_wave_set_height(&w, MIDDLE, MIDDLE + 1, 1.0);
+    step_many(5);
+    check(0.0, MIDDLE, MIDDLE);
+    TEST_ASSERT_FALSE(dse_wave_set_wall(&w, SIZE, 0)); // outside
+}
+
+static void test_closed_wall_lets_nothing_through(void) {
+    build_wall(false);
+    dse_wave_set_height(&w, MIDDLE, MIDDLE - 5, 1.0);
+    step_many(100);
+    for (int row = 0; row < SIZE; row++) {
+        for (int column = MIDDLE; column < SIZE; column++) {
+            check(0.0, row, column);
+        }
+    }
+}
+
+static void test_two_slits_let_the_same_wave_through(void) {
+    build_wall(true);
+    dse_wave_set_height(&w, MIDDLE, MIDDLE - 5, 1.0);
+    step_many(20);
+    int behind = MIDDLE + 4;
+    TEST_ASSERT_TRUE(fabs(dse_wave_get_height(&w, MIDDLE, behind)) > 0.001);
+    for (int i = 1; i < MIDDLE; i++) {
+        check(dse_wave_get_height(&w, MIDDLE - i, behind), MIDDLE + i, behind); // top and bottom match
+    }
+}
+
+static void test_ripples_fade_out_at_the_edge(void) {
+    dse_wave_set_height(&w, MIDDLE, MIDDLE, 1.0);
+    step_many(1000);
+    for (int row = 0; row < SIZE; row++) {
+        for (int column = 0; column < SIZE; column++) {
+            TEST_ASSERT_DOUBLE_WITHIN(0.001, 0.0, dse_wave_get_height(&w, row, column));
+        }
+    }
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_bad_size_is_refused);
@@ -100,5 +152,9 @@ int main(void) {
     RUN_TEST(test_ripple_is_the_same_in_all_directions);
     RUN_TEST(test_ripple_needs_time_to_arrive);
     RUN_TEST(test_heights_never_explode);
+    RUN_TEST(test_wall_never_moves);
+    RUN_TEST(test_closed_wall_lets_nothing_through);
+    RUN_TEST(test_two_slits_let_the_same_wave_through);
+    RUN_TEST(test_ripples_fade_out_at_the_edge);
     return UNITY_END();
 }
