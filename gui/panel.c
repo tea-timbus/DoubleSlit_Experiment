@@ -125,3 +125,17 @@ bool dse_panel_draw(dse_settings *s) {
     }
     return changed;
 }
+
+bool dse_panel_run(dse_run *run) {
+    float y = 570;
+    if (GuiButton((Rectangle){DSE_PANEL_LEFT, y, DSE_PANEL_WIDTH / 2 - 5, 30},
+                  run->paused ? "Resume" : "Pause")) {
+        run->paused = !run->paused;
+    }
+    bool restart = GuiButton((Rectangle){DSE_PANEL_LEFT + DSE_PANEL_WIDTH / 2 + 5, y,
+                                         DSE_PANEL_WIDTH / 2 - 5, 30}, "Restart");
+    y += 45;
+    slider(y, TextFormat("Speed: %.0f particles per frame", run->speed), &run->speed,
+           DSE_MIN_SPEED, DSE_MAX_SPEED, true);
+    return restart;
+}
