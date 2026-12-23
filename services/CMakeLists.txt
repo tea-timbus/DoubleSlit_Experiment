@@ -7,6 +7,7 @@ add_library(dse_services STATIC
         particles.c
         units.c
         hits.c
+        tank.c
 )
 target_include_directories(dse_services PUBLIC .)
 target_link_libraries(dse_services PUBLIC dse_maths)
