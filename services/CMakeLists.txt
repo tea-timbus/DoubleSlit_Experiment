@@ -4,6 +4,7 @@ add_library(dse_services STATIC
         settings.c
         pattern.c
         screen.c
+        particles.c
 )
 target_include_directories(dse_services PUBLIC .)
 target_link_libraries(dse_services PUBLIC dse_maths)
