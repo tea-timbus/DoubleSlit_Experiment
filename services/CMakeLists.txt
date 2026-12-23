@@ -2,6 +2,7 @@
 add_library(dse_services STATIC
         physics.c
         settings.c
+        pattern.c
 )
 target_include_directories(dse_services PUBLIC .)
 target_link_libraries(dse_services PUBLIC dse_maths)
