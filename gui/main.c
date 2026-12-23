@@ -1,3 +1,4 @@
+#include "help.h"
 #include "hits.h"
 #include "panel.h"
 #include "screen.h"
@@ -76,6 +77,7 @@ int main(void) {
     dse_status status = DSE_OK;
     dse_run run = {false, 20.0};
     bool tank_view = false;
+    bool help_open = false;
     dse_vector screen;
     dse_hits hits;
     dse_tank tank;
@@ -140,6 +142,7 @@ int main(void) {
             DrawText(dse_status_message(status), BAND_LEFT, 80, 20, RED);
             DrawText("the pattern shows the last good settings", BAND_LEFT, 105, 20, RED);
         }
+        dse_help_draw(&help_open); // last, so the help covers everything else
         EndDrawing();
     }
     dse_view3d_stop(&view);
