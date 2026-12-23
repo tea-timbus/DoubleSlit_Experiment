@@ -30,4 +30,8 @@ bool dse_panel_draw(dse_settings *s);
 // returns true if the user pressed restart in this frame.
 bool dse_panel_run(dse_run *run);
 
+// draws the switch between the screen and the 3d tank, at the top right of the window.
+// tank_view is true while the tank is shown.
+void dse_panel_view(bool *tank_view);
+
 #endif

@@ -2,7 +2,9 @@
 #include "panel.h"
 #include "screen.h"
 #include "settings.h"
+#include "tank.h"
 #include "units.h"
+#include "view3d.h"
 
 #include <raylib.h>
 
@@ -17,6 +19,7 @@
 #define CURVE_HEIGHT 250 // how tall the brightness curve above the band is
 
 #define BAND_GLOW 60 // how bright the band is where the pattern is brightest, from 0 to 255
+#define TANK_STEPS 2 // how many steps the tank moves forward in every frame
 
 // draws the screen as a band, a little bright where the pattern is bright, with the curve above it.
 // the band is kept dim, so the particle dots stand out on it.
@@ -72,12 +75,17 @@ int main(void) {
     dse_settings wanted = settings;                  // what the controls show, which may be wrong
     dse_status status = DSE_OK;
     dse_run run = {false, 20.0};
+    bool tank_view = false;
     dse_vector screen;
     dse_hits hits;
-    if (!dse_vector_create(&screen, BAND_WIDTH)) {
-        return 1; // not enough memory to even start
-    }
-    if (!dse_hits_create(&hits, 1)) {
+    dse_tank tank;
+    bool screen_ok = dse_vector_create(&screen, BAND_WIDTH);
+    bool hits_ok = dse_hits_create(&hits, 1);
+    bool tank_ok = dse_tank_create(&tank, &settings);
+    if (!screen_ok || !hits_ok || !tank_ok) {
+        // not enough memory to even start. give back whatever was made.
+        dse_tank_destroy(&tank);
+        dse_hits_destroy(&hits);
         dse_vector_destroy(&screen);
         return 1;
     }
@@ -86,6 +94,8 @@ int main(void) {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Double-Slit Experiment");
     SetTargetFPS(60);
     dse_panel_setup();
+    dse_view3d view;
+    dse_view3d_start(&view);
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(BLACK);
@@ -94,27 +104,47 @@ int main(void) {
             status = dse_settings_check(&wanted);
             if (status == DSE_OK) {
                 settings = wanted;
-                dse_screen_fill(&settings, &screen); // cannot fail: the settings were just checked
-                dse_hits_clear(&hits);               // the old dots belong to the old pattern
+                // these cannot fail: the settings were just checked, and the new tank
+                // gets the memory that the old one just gave back.
+                dse_screen_fill(&settings, &screen);
+                dse_hits_clear(&hits); // the old dots belong to the old pattern
+                dse_tank_destroy(&tank);
+                dse_tank_create(&tank, &settings);
             }
         }
         if (dse_panel_run(&run)) {
             dse_hits_clear(&hits);
+            dse_tank_destroy(&tank);
+            dse_tank_create(&tank, &settings);
         }
-        if (!run.paused) {
+        dse_panel_view(&tank_view);
+        if (!run.paused && tank_view) {
+            for (int i = 0; i < TANK_STEPS; i++) {
+                dse_tank_step(&tank);
+            }
+        } else if (!run.paused) {
             dse_hits_add(&hits, &screen, (int)(run.speed + 0.5)); // + 0.5 rounds to the nearest whole number
         }
+        if (tank_view) {
+            dse_view3d_draw(&view, &tank);
+            DrawText("a model of the slits, not real size. drag to turn, scroll to zoom.",
+                     DSE_VIEW3D_LEFT, WINDOW_HEIGHT - 20, 16, LIGHTGRAY);
+        } else {
+            draw_pattern(&screen);
+            draw_hits(&hits);
+            draw_scale(&settings);
+            draw_counter(&hits, run.paused);
+        }
+        // the message comes last, so it is drawn on top of the 3d picture too.
         if (status != DSE_OK) {
             DrawText(dse_status_message(status), BAND_LEFT, 80, 20, RED);
             DrawText("the pattern shows the last good settings", BAND_LEFT, 105, 20, RED);
         }
-        draw_pattern(&screen);
-        draw_hits(&hits);
-        draw_scale(&settings);
-        draw_counter(&hits, run.paused);
         EndDrawing();
     }
+    dse_view3d_stop(&view);
     CloseWindow();
+    dse_tank_destroy(&tank);
     dse_hits_destroy(&hits);
     dse_vector_destroy(&screen);
     return 0;

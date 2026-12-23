@@ -139,3 +139,9 @@ bool dse_panel_run(dse_run *run) {
            DSE_MIN_SPEED, DSE_MAX_SPEED, true);
     return restart;
 }
+
+void dse_panel_view(bool *tank_view) {
+    int chosen = *tank_view ? 1 : 0;
+    GuiToggleGroup((Rectangle){910, 20, 120, 30}, "Screen;Tank 3D", &chosen);
+    *tank_view = chosen == 1;
+}

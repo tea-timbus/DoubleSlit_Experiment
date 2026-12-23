@@ -26,6 +26,7 @@ endif()
 add_executable(dse_gui
         main.c
         panel.c
+        view3d.c
 )
 set_target_properties(dse_gui PROPERTIES OUTPUT_NAME double_slit)
 target_include_directories(dse_gui SYSTEM PRIVATE ${raygui_SOURCE_DIR}/src)
