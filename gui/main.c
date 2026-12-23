@@ -1,5 +1,7 @@
+#include "panel.h"
 #include "screen.h"
 #include "settings.h"
+#include "units.h"
 
 #include <raylib.h>
 
@@ -30,36 +32,47 @@ static void draw_pattern(const dse_vector *screen) {
     }
 }
 
-// shows how wide the screen is: its two edges, in millimetres from the middle.
+// shows how wide the screen is: its two edges, measured from the middle.
 static void draw_scale(const dse_settings *settings) {
-    double half_width_mm = dse_screen_half_width(settings) * 1000.0;
+    char edge[32];
+    dse_length_text(dse_screen_half_width(settings), edge, sizeof edge);
     int below = BAND_TOP + BAND_HEIGHT + 10;
-    DrawText(TextFormat("-%.3f mm", half_width_mm), BAND_LEFT, below, 20, LIGHTGRAY);
+    DrawText(TextFormat("-%s", edge), BAND_LEFT, below, 20, LIGHTGRAY);
     DrawText("0", BAND_LEFT + BAND_WIDTH / 2, below, 20, LIGHTGRAY);
-    const char *right = TextFormat("+%.3f mm", half_width_mm);
+    const char *right = TextFormat("+%s", edge);
     DrawText(right, BAND_LEFT + BAND_WIDTH - MeasureText(right, 20), below, 20, LIGHTGRAY);
 }
 
 int main(void) {
-    dse_settings settings = dse_settings_default();
+    dse_settings settings = dse_settings_default(); // the last good settings: the pattern shows these
+    dse_settings wanted = settings;                  // what the controls show, which may be wrong
+    dse_status status = DSE_OK;
     dse_vector screen;
     if (!dse_vector_create(&screen, BAND_WIDTH)) {
         return 1; // not enough memory to even start
     }
-    bool filled = dse_screen_fill(&settings, &screen);
+    dse_screen_fill(&settings, &screen);
 
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Double-Slit Experiment");
     SetTargetFPS(60);
+    dse_panel_setup();
     while (!WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(BLACK);
         DrawText("Double-Slit Experiment", 20, 20, 30, RAYWHITE);
-        if (filled) {
-            draw_pattern(&screen);
-            draw_scale(&settings);
-        } else {
-            DrawText(dse_status_message(dse_settings_check(&settings)), BAND_LEFT, BAND_TOP, 20, RED);
+        if (dse_panel_draw(&wanted)) {
+            status = dse_settings_check(&wanted);
+            if (status == DSE_OK) {
+                settings = wanted;
+                dse_screen_fill(&settings, &screen); // cannot fail: the settings were just checked
+            }
         }
+        if (status != DSE_OK) {
+            DrawText(dse_status_message(status), BAND_LEFT, 80, 20, RED);
+            DrawText("the pattern shows the last good settings", BAND_LEFT, 105, 20, RED);
+        }
+        draw_pattern(&screen);
+        draw_scale(&settings);
         EndDrawing();
     }
     CloseWindow();
